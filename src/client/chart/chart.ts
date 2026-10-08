@@ -1,4 +1,4 @@
-/**
+﻿/**
  * This file is part of the NocoBase (R) project.
  * Copyright (c) 2020-2024 NocoBase Co., Ltd.
  * Authors: NocoBase Team.
@@ -16,6 +16,7 @@ import configs, { AnySchemaProperties, Config, ConfigType } from './configs';
 import { Transformer } from '../transformers';
 
 export type RenderProps = {
+  query?: any;
   data: Record<string, any>[];
   general: any;
   advanced: any;

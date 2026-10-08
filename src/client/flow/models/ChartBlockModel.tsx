@@ -1,4 +1,4 @@
-/**
+﻿/**
  * This file is part of the NocoBase (R) project.
  * Copyright (c) 2020-2024 NocoBase Co., Ltd.
  * Authors: NocoBase Team.
@@ -266,7 +266,7 @@ export class ChartBlockModel extends DataBlockModel<ChartBlockModelStructure> {
           option: undefined,
           optionRaw: undefined,
           CustomRenderer,
-          builder: builderConfig,
+          builder: { ...builderConfig, orders: this.getStepParams('chartSettings', 'configure')?.query?.orders ?? [] },
         },
       });
       return;

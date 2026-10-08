@@ -1,4 +1,4 @@
-/**
+﻿/**
  * This file is part of the NocoBase (R) project.
  * Copyright (c) 2020-2024 NocoBase Co., Ltd.
  * Authors: NocoBase Team.
@@ -11,12 +11,12 @@ import React from 'react';
 import { PivotTable } from '../../chart/pivot/PivotTable';
 
 /**
- * Open string type — built-in values listed for IDE autocomplete, but external
+ * Open string type â€” built-in values listed for IDE autocomplete, but external
  * plugins can register any string key via `chartFlowRegistry.register()`.
  */
 export type ChartTypeKey = 'line' | 'bar' | 'barHorizontal' | 'pie' | 'doughnut' | 'scatter' | 'area' | 'funnel' | (string & {});
 
-// ─── Extensible Flow Chart Registry ─────────────────────────────────────────
+// â”€â”€â”€ Extensible Flow Chart Registry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export type FieldSpec = {
   name: string;
@@ -180,7 +180,7 @@ const TYPE_FIELD_SPECS: Record<string, FieldSpec[]> = {
   ],
 };
 
-// 允许保留的公共键（不随类型清理掉）
+// å…è®¸ä¿ç•™çš„å…¬å…±é”®ï¼ˆä¸éšç±»åž‹æ¸…ç†æŽ‰ï¼‰
 const COMMON_FIELD_KEYS = [
   'type',
   'legend',
@@ -191,7 +191,7 @@ const COMMON_FIELD_KEYS = [
   'yAxisSplitLine',
 ] as const;
 
-// 通用 normalize：按 TYPE_FIELD_SPECS 允许的字段集合进行过滤，并应用默认值
+// é€šç”¨ normalizeï¼šæŒ‰ TYPE_FIELD_SPECS å…è®¸çš„å­—æ®µé›†åˆè¿›è¡Œè¿‡æ»¤ï¼Œå¹¶åº”ç”¨é»˜è®¤å€¼
 // Exported so ChartFlowRegistry can call it as a fallback.
 export function normalizeByType(type: string, builder = {}, columns: string[] = []) {
   const next = stripInvalidColumns(builder, columns);
@@ -203,13 +203,13 @@ export function normalizeByType(type: string, builder = {}, columns: string[] = 
     : (TYPE_FIELD_SPECS as any)[type] || TYPE_FIELD_SPECS.line;
   const allowed = new Set<string>([...COMMON_FIELD_KEYS, ...specs.map((fs: any) => fs.name)]);
 
-  // 根据类型自动填充主字段
+  // æ ¹æ®ç±»åž‹è‡ªåŠ¨å¡«å……ä¸»å­—æ®µ
   const { a, b } = pickFirstTwo(columns);
   const fill = chartFlowRegistry.getAutoFillRules(type);
   if (fill.first && !next[fill.first] && a) next[fill.first] = a;
   if (fill.second && !next[fill.second] && b) next[fill.second] = b;
 
-  // 应用默认值（仅当值为 null/undefined）
+  // åº”ç”¨é»˜è®¤å€¼ï¼ˆä»…å½“å€¼ä¸º null/undefinedï¼‰
   specs.forEach((fs: any) => {
     if (Object.prototype.hasOwnProperty.call(fs, 'default')) {
       const v = (next as any)[fs.name];
@@ -217,7 +217,7 @@ export function normalizeByType(type: string, builder = {}, columns: string[] = 
     }
   });
 
-  // 清理掉不属于该类型的字段（保留公共键）
+  // æ¸…ç†æŽ‰ä¸å±žäºŽè¯¥ç±»åž‹çš„å­—æ®µï¼ˆä¿ç•™å…¬å…±é”®ï¼‰
   Object.keys(next).forEach((k) => {
     if (!allowed.has(k)) {
       (next as any)[k] = undefined;
@@ -276,7 +276,7 @@ export function getChartFormSpec(type: string) {
           ? 'Category field'
           : fs.name === 'pieValue' || fs.name === 'funnelValue' || fs.name === 'doughnutValue'
             ? 'Value field'
-            : fs.name; // xField/yField/seriesField 等直接使用同名键
+            : fs.name; // xField/yField/seriesField ç­‰ç›´æŽ¥ä½¿ç”¨åŒåé”®
       return {
         kind: 'select',
         name: fs.name,
@@ -294,7 +294,7 @@ export function getChartFormSpec(type: string) {
       };
     }
     const limits = (NUMBER_LIMITS as any)[fs.name] || {};
-    // xAxisLabelRotate 使用 Segmented 二选一（0/90）
+    // xAxisLabelRotate ä½¿ç”¨ Segmented äºŒé€‰ä¸€ï¼ˆ0/90ï¼‰
     if (fs.name === 'xAxisLabelRotate') {
       return {
         kind: 'segmented',
@@ -306,7 +306,7 @@ export function getChartFormSpec(type: string) {
         ],
       };
     }
-    // 对饼图半径、环形图半径与漏斗尺寸使用 Slider（0-100，整数）
+    // å¯¹é¥¼å›¾åŠå¾„ã€çŽ¯å½¢å›¾åŠå¾„ä¸Žæ¼æ–—å°ºå¯¸ä½¿ç”¨ Sliderï¼ˆ0-100ï¼Œæ•´æ•°ï¼‰
     if (
       fs.name === 'pieRadiusInner' ||
       fs.name === 'pieRadiusOuter' ||
@@ -335,13 +335,13 @@ export function getChartFormSpec(type: string) {
 
 const pickFirstTwo = (columns: string[]) => ({ a: columns[0], b: columns[1] });
 
-// 从 columns 构建字段候选项
+// ä»Ž columns æž„å»ºå­—æ®µå€™é€‰é¡¹
 export function buildFieldOptions(columns: string[] = []) {
   const uniqueColumns = Array.from(new Set(columns || []));
   return uniqueColumns.map((c) => ({ label: c, value: c }));
 }
 
-// 清理引用了无效列的字段
+// æ¸…ç†å¼•ç”¨äº†æ— æ•ˆåˆ—çš„å­—æ®µ
 export function stripInvalidColumns(builder = {}, columns: string[] = []): any {
   const next = { ...builder };
   const colSet = new Set(columns || []);
@@ -529,7 +529,7 @@ return (function () {
     yAxis: { type: 'value', splitLine: { show: ${!!yAxisSplitLine} } },
     series: Array.from(seriesMap.entries()).map(([key, arr]) => ({
       type: 'line',
-      // 默认系列名：无 seriesField 时用 yField，确保图例可见
+      // é»˜è®¤ç³»åˆ—åï¼šæ—  seriesField æ—¶ç”¨ yFieldï¼Œç¡®ä¿å›¾ä¾‹å¯è§
       name: key === '__default__' ? yField : String(key),
       data: arr.map(p => [p.x, p.y]),
       smooth: ${!!smooth},
@@ -585,7 +585,7 @@ return (function () {
     yAxis: { type: 'value', splitLine: { show: ${!!yAxisSplitLine} } },
     series: Array.from(seriesMap.entries()).map(([key, arr]) => ({
       type: 'bar',
-      // 默认系列名：无 seriesField 时用 yField
+      // é»˜è®¤ç³»åˆ—åï¼šæ—  seriesField æ—¶ç”¨ yField
       name: key === '__default__' ? yField : String(key),
       data: arr.map(p => [p.x, p.y]),
       stack: ${!!stack} ? 'total' : undefined,
@@ -628,7 +628,7 @@ return (function () {
     if (!seriesMap.has(seriesKey)) {
       seriesMap.set(seriesKey, []);
     }
-    // 横向条形图：x 为值，y 为类目
+    // æ¨ªå‘æ¡å½¢å›¾ï¼šx ä¸ºå€¼ï¼Œy ä¸ºç±»ç›®
     seriesMap.get(seriesKey).push({ x: row[yField], y: row[xField] });
   });
 
@@ -677,7 +677,7 @@ return (function () {
   const seriesField = ${s(seriesField)};
   const sizeField = ${s(sizeField)};
 
-  // 收集类目
+  // æ”¶é›†ç±»ç›®
   const categories = [];
   const catSet = new Set();
   data.forEach(row => {
@@ -688,7 +688,7 @@ return (function () {
     }
   });
 
-  // 聚合为系列：每个系列一个 Map<classCategory, { y, size }>
+  // èšåˆä¸ºç³»åˆ—ï¼šæ¯ä¸ªç³»åˆ—ä¸€ä¸ª Map<classCategory, { y, size }>
   const seriesMap = new Map();
   data.forEach(row => {
     const key = seriesField ? row[seriesField] : '__default__';
@@ -716,7 +716,7 @@ return (function () {
       });
       return {
         type: 'scatter',
-        // 默认系列名：无 seriesField 时用 yField
+        // é»˜è®¤ç³»åˆ—åï¼šæ—  seriesField æ—¶ç”¨ yField
         name: key === '__default__' ? yField : String(key),
         data: yArr,
         symbolSize: (value, params) => sizeArr[params.dataIndex] || 20,
@@ -785,7 +785,7 @@ return (function () {
   return code;
 };
 
-// ─── Register built-in chart types into the extensible registry ──────────────
+// â”€â”€â”€ Register built-in chart types into the extensible registry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // This runs once at module load time. External plugins call chartFlowRegistry.register()
 // in their own load() to add more types.
 
@@ -846,27 +846,27 @@ chartFlowRegistry.register('scatter', {
   genRaw: genRawScatter,
 });
 
-// ─── Public API (unchanged signatures) ───────────────────────────────────────
+// â”€â”€â”€ Public API (unchanged signatures) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-// 按图表类型规范化（补默认、删无关字段）
+// æŒ‰å›¾è¡¨ç±»åž‹è§„èŒƒåŒ–ï¼ˆè¡¥é»˜è®¤ã€åˆ æ— å…³å­—æ®µï¼‰
 export function normalizeBuilder(builder: any, columns: string[] = []) {
   const type: string = builder?.type ?? 'line';
   return chartFlowRegistry.normalize(type, builder, columns);
 }
 
-// 切换图表类型时的 builder 变换
+// åˆ‡æ¢å›¾è¡¨ç±»åž‹æ—¶çš„ builder å˜æ¢
 export function applyTypeChange(builder: any = {}, nextType: string, columns: string[] = []) {
   return chartFlowRegistry.normalize(nextType, { ...builder, type: nextType }, columns);
 }
 
-// 根据 builder 生成 ECharts 的 raw 字符串
+// æ ¹æ® builder ç”Ÿæˆ ECharts çš„ raw å­—ç¬¦ä¸²
 export function genRawByBuilder(builder: any) {
   if (!builder) return 'return {};';
   const type: string = builder?.type ?? 'line';
   return chartFlowRegistry.genRaw(type, builder);
 }
 
-// ─── Register built-in: Pivot Table ──────────────────────────────────────────
+// â”€â”€â”€ Register built-in: Pivot Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 chartFlowRegistry.register('pivot-table', {
   labelKey: 'Pivot Table',
@@ -887,6 +887,8 @@ chartFlowRegistry.register('pivot-table', {
     { name: 'showColTotals', valueType: 'boolean', labelKey: 'Column Grand Totals', default: false },
     { name: 'showColSubTotals', valueType: 'boolean', labelKey: 'Column Sub Totals', default: false },
     { name: 'colSubTotalsDimensions', valueType: 'multiselect', labelKey: 'Column Sub Total Dimensions' },
+    { name: 'sortParamsASC', valueType: 'multiselect', labelKey: 'Ascending Sorts' },
+    { name: 'sortParamsDESC', valueType: 'multiselect', labelKey: 'Descending Sorts' },
   ],
   autoFillRules: {},
   normalize: (builder = {}, _columns) => ({ type: 'pivot-table', ...builder }),
@@ -903,5 +905,7 @@ chartFlowRegistry.register('pivot-table', {
       showColTotals: builder.showColTotals,
       showColSubTotals: builder.showColSubTotals,
       colSubTotalsDimensions: Array.isArray(builder.colSubTotalsDimensions) ? builder.colSubTotalsDimensions : builder.colSubTotalsDimensions ? [builder.colSubTotalsDimensions] : [],
+      sortParamsASC: builder.sortParamsASC,
+      sortParamsDESC: builder.sortParamsDESC,
     }),
 });

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState, useEffect } from 'react';
+﻿import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { Button, message, Switch } from 'antd';
 import { SheetComponent } from '@antv/s2-react';
 import '@antv/s2-react/dist/style.min.css';
@@ -20,6 +20,8 @@ export type PivotTableProps = {
   showColTotals?: boolean;
   showColSubTotals?: boolean;
   colSubTotalsDimensions?: string[];
+  sortParamsASC?: string[];
+  sortParamsDESC?: string[];
   style?: React.CSSProperties;
   [key: string]: any;
 };
@@ -38,6 +40,8 @@ export const PivotTable: React.FC<PivotTableProps> = ({
   showColTotals = false,
   showColSubTotals = false,
   colSubTotalsDimensions = [],
+  sortParamsASC = [],
+  sortParamsDESC = [],
   ...rest
 }) => {
   const s2Ref = useRef<SpreadSheet>();
@@ -274,6 +278,15 @@ export const PivotTable: React.FC<PivotTableProps> = ({
       finalFieldLabels[`__val_${v}`] = fieldLabels[v] || v;
     });
 
+    // @ts-ignore: SortParam doesn't exist in type definition but is supported by the runtime
+    const sortParams: any[] = [];
+    (sortParamsASC || []).forEach(f => {
+      sortParams.push({ sortFieldId: f, sortMethod: 'ASC' });
+    });
+    (sortParamsDESC || []).forEach(f => {
+      sortParams.push({ sortFieldId: f, sortMethod: 'DESC' });
+    });
+
     return {
       fields: {
         rows,
@@ -282,8 +295,9 @@ export const PivotTable: React.FC<PivotTableProps> = ({
       },
       meta: Object.entries(finalFieldLabels).map(([field, name]) => ({ field, name })),
       data: aggregatedData,
-    };
-  }, [aggregatedData, rows, columns, values, s2Values, fieldLabels]);
+      ...(sortParams.length > 0 ? { sortParams } : {}),
+    } as any;
+  }, [aggregatedData, rows, columns, values, s2Values, fieldLabels, sortParamsASC, sortParamsDESC]);
 
   const options: S2Options = useMemo(() => {
     const s2Aggregation = (aggregation === 'avg' ? 'AVG' : aggregation === 'min' ? 'MIN' : aggregation === 'max' ? 'MAX' : 'SUM') as any;

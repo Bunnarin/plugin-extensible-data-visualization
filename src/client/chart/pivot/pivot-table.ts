@@ -1,4 +1,4 @@
-import { Chart } from '../chart';
+﻿import { Chart } from '../chart';
 import { RenderProps, ChartType } from '../chart';
 import { FieldOption } from '../../hooks';
 import { PivotTable } from './PivotTable';
@@ -63,6 +63,18 @@ export class PivotTableChart extends Chart {
           configType: 'field',
           name: 'colSubTotalsDimensions',
           title: 'Column Sub Total Dimensions',
+          required: false,
+        },
+        {
+          configType: 'field',
+          name: 'sortParamsASC',
+          title: 'Sort Params ASC',
+          required: false,
+        },
+        {
+          configType: 'field',
+          name: 'sortParamsDESC',
+          title: 'Sort Params DESC',
           required: false,
         },
       ],
@@ -145,6 +157,22 @@ export class PivotTableChart extends Chart {
           'x-component-props': { mode: 'multiple', allowClear: true, placeholder: 'Leave empty for all columns' },
           'x-reactions': '{{ useChartFields }}',
         },
+        sortParamsASC: {
+          title: 'Sort Params ASC',
+          type: 'array',
+          'x-decorator': 'FormItem',
+          'x-component': 'Select',
+          'x-component-props': { mode: 'multiple', allowClear: true, placeholder: 'Leave empty for all columns' },
+          'x-reactions': '{{ useChartFields }}',
+        },
+        sortParamsDESC: {
+          title: 'Sort Params DESC',
+          type: 'array',
+          'x-decorator': 'FormItem',
+          'x-component': 'Select',
+          'x-component-props': { mode: 'multiple', allowClear: true, placeholder: 'Leave empty for all columns' },
+          'x-reactions': '{{ useChartFields }}',
+        },
       },
     };
   }
@@ -163,7 +191,9 @@ export class PivotTableChart extends Chart {
     };
   };
 
-  getProps({ data, fieldProps, general, advanced }: RenderProps): any {
+  getProps({ data, fieldProps, general, advanced, query }: RenderProps): any {
+    console.log('[pivot-table.ts getProps] general:', general);
+    console.log('[pivot-table getProps] query:', JSON.stringify(query));
     const rows: string[] = general?.rows || [];
     const columns: string[] = general?.columns || [];
     const values: string[] = general?.values || [];
@@ -185,6 +215,8 @@ export class PivotTableChart extends Chart {
       showColTotals: general?.showColTotals,
       showColSubTotals: general?.showColSubTotals,
       colSubTotalsDimensions: general?.colSubTotalsDimensions,
+      sortParamsASC: general?.sortParamsASC,
+      sortParamsDESC: general?.sortParamsDESC,
       ...advanced,
     };
   }
