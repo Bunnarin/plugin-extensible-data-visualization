@@ -184,7 +184,6 @@ export const ChartConfigure: React.FC<{
       title={t('Configure chart')}
       open={visible}
       onOk={() => {
-        console.log('[ChartConfigure] onOk form.values:', JSON.stringify(form.values, null, 2));
         const { query, config, transform, mode } = form.values;
         const { title, bordered } = config || {};
         const afterSave = () => {

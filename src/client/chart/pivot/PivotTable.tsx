@@ -294,7 +294,11 @@ export const PivotTable: React.FC<PivotTableProps> = ({
         values: s2Values,
       },
       meta: Object.entries(finalFieldLabels).map(([field, name]) => ({ field, name })),
-      data: aggregatedData,
+      data: aggregatedData.map((row) =>
+        Object.fromEntries(
+          Object.entries(row).map(([key, value]) => [key, value ?? ''])
+        )
+      ),
       ...(sortParams.length > 0 ? { sortParams } : {}),
     } as any;
   }, [aggregatedData, rows, columns, values, s2Values, fieldLabels, sortParamsASC, sortParamsDESC]);

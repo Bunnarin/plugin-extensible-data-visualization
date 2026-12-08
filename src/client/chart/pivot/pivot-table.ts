@@ -192,8 +192,6 @@ export class PivotTableChart extends Chart {
   };
 
   getProps({ data, fieldProps, general, advanced, query }: RenderProps): any {
-    console.log('[pivot-table.ts getProps] general:', general);
-    console.log('[pivot-table getProps] query:', JSON.stringify(query));
     const rows: string[] = general?.rows || [];
     const columns: string[] = general?.columns || [];
     const values: string[] = general?.values || [];

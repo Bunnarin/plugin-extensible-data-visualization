@@ -43,7 +43,6 @@ export const ChartRenderer: React.FC & {
   const { t } = useChartsTranslation();
   const ctx = useContext(ChartRendererContext);
   const { config, transform, dataSource, collection, service, data: _data, query } = ctx;
-  console.log('ChartRenderer Context:', ctx);
   const fields = useFieldsWithAssociation(dataSource, collection);
   const data = useData(_data, dataSource, collection);
   const general = config?.general || {};
@@ -66,7 +65,8 @@ export const ChartRenderer: React.FC & {
     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('No data')} />;
   }
 
-  const chartProps = chart.getProps({ data, general, advanced, query, fieldProps: Object.keys(data[0] || {}).reduce((props, name) => {
+  const chartProps = chart.getProps({
+    data, general, advanced, query, fieldProps: Object.keys(data[0] || {}).reduce((props, name) => {
       if (!props[name]) {
         const field = getField(fields, name.split('.'));
         const transformer = transformers[name];
@@ -80,8 +80,8 @@ export const ChartRenderer: React.FC & {
 
   return (
     <Spin spinning={service.loading}>
-      <div style={{color:'red'}}>DEBUG query: {JSON.stringify(query)}</div>
-        <ErrorBoundary key={errorKey} onError={console.error} FallbackComponent={ErrorFallback}>
+      <div style={{ color: 'red' }}>DEBUG query: {JSON.stringify(query)}</div>
+      <ErrorBoundary key={errorKey} onError={console.error} FallbackComponent={ErrorFallback}>
         {!service.loading && <C {...compiledProps} />}
       </ErrorBoundary>
     </Spin>
